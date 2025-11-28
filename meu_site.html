@@ -3,615 +3,309 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Security Gateway - Acesso Verificado</title>
+    <title>Security Gateway - Verificação Humana</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700;900&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
-
     <style>
-        /* ======================== 1. ESTILOS BASE E FUNDO ======================== */
         :root {
-            --bg-dark: #07070D;
-            --card-bg: rgba(10, 10, 20, 0.7); /* Mais sólido e escuro */
-            --indigo-400: #818cf8;
-            --cyan-400: #22d3ee;
-            --emerald-400: #34d399;
-            --amber-400: #fbbf24;
-            --glass-border: rgba(129, 140, 248, 0.3); 
+            --bg: #0a0a1b;
+            --card: rgba(15, 15, 35, 0.75);
+            --border: rgba(99, 102, 241, 0.3);
+            --primary: #818cf8;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --text: #e2e8f0;
+            --muted: #94a3b8;
         }
-
+        * { margin:0; padding:0; box-sizing:border-box; }
         body {
             font-family: 'Inter', sans-serif;
-            background-color: var(--bg-dark);
+            background: var(--bg);
+            color: var(--text);
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            color: white;
-            margin: 0;
             overflow: hidden;
             position: relative;
         }
-
-        /* Fundo Limpo e Estático */
-        .ambient-gradient {
+        .bg-glow {
             position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            background: radial-gradient(circle at top, rgba(99, 102, 241, 0.15) 0%, transparent 40%);
-            z-index: 0;
+            width: 800px; height: 800px;
+            background: radial-gradient(circle, rgba(129,140,248,0.25) 0%, transparent 70%);
+            filter: blur(100px);
+            animation: float 20s infinite ease-in-out;
         }
-        
-        /* Otimizando Mouse Light */
+        .bg-glow:nth-child(1){ top: -200px; left: -200px; }
+        .bg-glow:nth-child(2){ bottom: -200px; right: -200px; animation-delay: -10s; }
+
         #mouse-light {
             position: absolute;
-            width: 700px;
-            height: 700px;
-            transform: translate(-50%, -50%);
-            background: radial-gradient(circle, rgba(99, 102, 241, 0.1) 0%, transparent 60%);
-            filter: blur(80px);
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(129,140,248,0.15) 0%, transparent 65%);
+            filter: blur(90px);
             pointer-events: none;
-            transition: transform 0.3s ease-out; /* Mais rápido */
-            z-index: 0;
+            transform: translate(-50%, -50%);
+            transition: all 0.2s ease-out;
+            z-index: 1;
         }
-
-        /* Removendo partículas e grid para maior estabilidade */
-
-
-        /* ======================== 2. CARTÃO PRINCIPAL (GLASS MORPHISM) ======================== */
-        #main-card {
-            max-width: 500px;
-            width: 100%;
-            background: var(--card-bg);
+        .card {
+            background: var(--card);
             backdrop-filter: blur(20px);
-            border-radius: 28px; /* Mais arredondado */
-            padding: 35px;
-            border: 1px solid var(--glass-border);
-            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
             position: relative;
             z-index: 10;
-            overflow: hidden; 
         }
-
-        .header-glow {
-            display: none; /* Removendo o brilho superior */
+        h1 {
+            font-size: 36px;
+            font-weight: 900;
+            background: linear-gradient(to right, #818cf8, #22d3ee);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+            margin-bottom: 8px;
         }
-        
-        /* Efeito de Ondulação/Clique (Ripple Effect) */
-        .ripple-effect {
-            position: absolute;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.3);
-            pointer-events: none;
-            transform: scale(0);
-            animation: ripple-out 0.4s ease-out;
-            z-index: 50;
+        .subtitle {
+            text-align: center;
+            color: var(--muted);
+            margin-bottom: 32px;
         }
-
-        @keyframes ripple-out {
-            to {
-                transform: scale(2.5);
-                opacity: 0;
-            }
+        .progress-container {
+            background: rgba(255,255,255,0.05);
+            height: 12px;
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 24px 0;
         }
-
-        /* ======================== 3. BOTÕES DE VERIFICAÇÃO (Estilo Corrigido) ======================== */
-        .site-button {
-            width: 100%;
-            padding: 16px;
-            border-radius: 12px;
-            transition: all 0.2s ease-in-out;
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, #818cf8, #22d3ee);
+            border-radius: 999px;
+            transition: width 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .site-btn {
+            background: rgba(30,41,59,0.5);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 18px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            background-color: rgba(30, 41, 59, 0.4);
             cursor: pointer;
-            text-align: left;
+            transition: all 0.3s ease;
+            margin-bottom: 12px;
             position: relative;
             overflow: hidden;
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.15);
         }
-        
-        .site-button:hover:not([disabled]) {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.3);
-            border-color: var(--indigo-400); /* Destaque na borda */
+        .site-btn:hover:not(:disabled) {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 25px rgba(0,0,0,0.4);
+            border-color: var(--primary);
         }
-
-        .site-button[disabled] {
+        .site-btn:disabled {
+            opacity: 0.7;
             cursor: default;
-            background-color: rgba(5, 46, 32, 0.3);
-            border-color: rgba(52, 211, 153, 0.4);
-            pointer-events: none;
+            background: rgba(52,211,153,0.15);
+            border-color: var(--success);
         }
-
-        /* Estilo para Botão Ativo (Timer) */
-        .site-button.timer-active-style {
-            background-color: rgba(251, 191, 36, 0.1); /* Fundo sutilmente âmbar */
-            border-color: var(--amber-400);
-            box-shadow: 0 0 10px rgba(251, 191, 36, 0.4);
-        }
-
-        .site-button-icon {
-            font-size: 32px;
-            transition: transform 0.3s, filter 0.3s, opacity 0.3s;
-            filter: grayscale(100%);
-            opacity: 0.8;
-        }
-
-        /* Ícone Ativo do Timer */
-        .timer-icon {
-            filter: grayscale(0%) hue-rotate(30deg); /* Cor âmbar */
-            opacity: 1;
-            animation: bounce-scale 1s infinite alternate;
-        }
-
-        @keyframes bounce-scale {
-            from { transform: scale(1); }
-            to { transform: scale(1.05); }
-        }
-
-        /* Ícone de status à direita */
-        .icon-wrapper {
-            padding: 8px;
-            border-radius: 50%;
-            background-color: rgba(15, 23, 42, 0.5);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-            transition: border 0.3s, background 0.3s;
-        }
-
-        /* ======================== 4. BOTÃO FINAL ======================== */
-        #final-button {
-            width: 100%;
+        .site-btn.timer { background: rgba(251,191,36,0.15); border-color: var(--warning); }
+        .icon-left { font-size: 36px; margin-right: 16px; }
+        .status-text { font-size: 15px; color: var(--muted); }
+        .check-icon { color: var(--success); }
+        #final-btn {
+            margin-top: 24px;
             padding: 20px;
-            border-radius: 12px;
+            border-radius: 16px;
             font-weight: 700;
             font-size: 18px;
-            transition: all 0.3s ease;
-            border: 1px solid transparent;
-            cursor: pointer;
+            width: 100%;
+            border: none;
+            cursor: not-allowed;
+            background: rgba(100,100,100,0.3);
+            color: #888;
             display: flex;
             align-items: center;
             justify-content: center;
+            gap: 12px;
+            transition: all 0.4s ease;
         }
-
-        #final-button:disabled {
-            background-color: rgba(51, 65, 85, 0.5);
-            color: #64748b;
-            cursor: not-allowed;
-            opacity: 0.7;
-            pointer-events: none;
+        #final-btn.enabled {
+            background: linear-gradient(135deg, #10b981, #059669);
+            box-shadow: 0 0 30px rgba(16,185,129,0.6);
+            cursor: pointer;
+            animation: pulse 2s infinite;
         }
-
-        #final-button:not([disabled]) {
-            background: linear-gradient(to right, #10b981, #0d9488);
-            color: white;
-            border-color: var(--emerald-400);
-            box-shadow: 0 0 15px rgba(16, 185, 129, 0.6);
-            animation: final-pulse 1.5s infinite ease-in-out;
-        }
-
-        #final-button:not([disabled]):hover {
-            transform: translateY(-3px);
-            box-shadow: 0 0 25px rgba(16, 185, 129, 1);
-        }
-        
-        @keyframes final-pulse {
-            0% { box-shadow: 0 0 10px var(--emerald-400); }
-            50% { box-shadow: 0 0 20px var(--emerald-400); }
-            100% { box-shadow: 0 0 10px var(--emerald-400); }
-        }
-
-        /* ======================== 5. PÁGINA DO SCRIPT ======================== */
-        #script-page {
-            display: none;
-            opacity: 0;
-            transition: opacity 0.5s ease;
-        }
-
-        .script-box {
-            background-color: #0F0F15;
-            border-radius: 12px;
-            border: 1px solid rgba(99, 102, 241, 0.4);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.5);
-            margin-bottom: 32px;
-            position: relative;
-        }
-
-        .script-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px 20px;
-            background-color: #14141B;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            border-top-left-radius: 12px;
-            border-top-right-radius: 12px;
-        }
-
-        .script-content pre {
-            padding: 20px;
-            color: #99ff99;
-            font-family: 'Consolas', 'Courier New', monospace;
-            font-size: 14px;
-        }
-
-        .syntax-pink { color: #f472b6; }
-        .syntax-cyan { color: #22d3ee; }
-        .syntax-emerald { color: #6ee7b7; }
-
-        #copy-button {
-            transition: all 0.3s;
-            border: 1px solid transparent;
-        }
+        #final-btn.enabled:hover { transform: translateY(-4px); box-shadow: 0 0 40px rgba(16,185,129,0.9); }
+        @keyframes pulse { 0%,100% { box-shadow: 0 0 20px rgba(16,185,129,0.5); } 50% { box-shadow: 0 0 35px rgba(16,185,129,0.8); } }
+        @keyframes float { 0%,100% { transform: translate(0,0) rotate(0deg); } 50% { transform: translate(100px,100px) rotate(10deg); } }
     </style>
 </head>
 <body>
-
-    <div class="ambient-gradient"></div>
+    <div class="bg-glow"></div>
+    <div class="bg-glow"></div>
     <div id="mouse-light"></div>
 
-    <div id="main-card">
-        <div class="header-glow"></div>
-        
-        <div id="verification-page">
-            <div style="text-align: center; margin-bottom: 30px;">
-                <div style="display: inline-flex; padding: 12px; background: rgba(99, 102, 241, 0.1); border-radius: 12px; margin-bottom: 12px; border: 1px solid rgba(99, 102, 241, 0.3);">
-                    <i data-lucide="shield" style="color: var(--indigo-400);" width="32" height="32" stroke-width="1.5"></i>
-                </div>
-                <h1 style="font-size: 32px; font-weight: 800; color: white; margin-bottom: 8px; letter-spacing: -0.5px;">
-                    Security <span style="background-image: linear-gradient(to right, var(--indigo-400), var(--cyan-400)); -webkit-background-clip: text; color: transparent;">Gateway</span>
-                </h1>
-                <p style="color: #94a3b8; font-size: 15px; font-weight: 300;">
-                    Complete as etapas de verificação para liberar o acesso.
-                </p>
-            </div>
-
-            <div style="margin-bottom: 30px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 14px;">
-                    <span style="color: #ccc; font-weight: 500;">Status do Progresso</span>
-                    <span id="progress-text" style="color: #a5b4fc; font-weight: 700;">0 / 3</span>
-                </div>
-                <div class="progress-bar-container">
-                    <div id="progress-fill" style="height: 100%; width: 0%; background: linear-gradient(to right, #6366f1, #06b6d4); border-radius: 9999px;"></div>
-                </div>
-            </div>
-
-            <div id="site-buttons-container" style="display: grid; gap: 12px; margin-bottom: 30px;">
-                </div>
-
-            <div style="position: relative;">
-                <button id="final-button" disabled>
-                    <i data-lucide="lock" width="20" height="20"></i>
-                    <span style="margin-left: 12px;">Conclua as Tarefas para Desbloquear</span>
-                </button>
-            </div>
+    <div class="card">
+        <div style="text-align:center; margin-bottom:24px;">
+            <i data-lucide="shield-check" style="width:64px;height:64px;color:#818cf8;"></i>
+            <h1>Security Gateway</h1>
+            <p class="subtitle">Complete as etapas para liberar o acesso ao script.</p>
         </div>
 
-        <div id="script-page">
-            <div style="text-align: center; margin-bottom: 30px;">
-                <div style="display: inline-flex; padding: 16px; background: rgba(52, 211, 153, 0.1); border-radius: 50%; margin-bottom: 12px; border: 1px solid rgba(52, 211, 153, 0.3); box-shadow: 0 0 10px var(--emerald-400);">
-                    <i data-lucide="check" style="color: var(--emerald-400);" width="40" height="40" stroke-width="2"></i>
-                </div>
-                <h1 style="font-size: 28px; font-weight: 800; color: white; margin-bottom: 8px;">
-                    Acesso Concedido!
-                </h1>
-                <p style="color: #94a3b8; font-size: 15px; font-weight: 300;">
-                    Sua sessão foi verificada. Copie a chave de acesso.
-                </p>
-            </div>
-
-            <div class="script-box">
-                <div class="script-header">
-                    <div style="display: flex; align-items: center;">
-                        <div class="dots-container" style="display: flex;">
-                            <div style="width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background-color: #f87171;"></div>
-                            <div style="width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background-color: #fbbd24;"></div>
-                            <div style="width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; background-color: #34d399;"></div>
-                        </div>
-                        <span style="color: #94a3b8; font-family: monospace; font-size: 12px; margin-left: 12px; display: flex; align-items: center; gap: 6px;">
-                            <i data-lucide="terminal" width="12" height="12"></i>
-                            secure_payload.lua
-                        </span>
-                    </div>
-
-                    <button id="copy-button">
-                        <i data-lucide="copy" width="14" height="14"></i>
-                        <span>Copiar Código</span>
-                    </button>
-                </div>
-                
-                <div class="script-content">
-                    <pre>
-<span class="syntax-pink">loadstring</span>(game:<span class="syntax-cyan">HttpGet</span>(<span class="syntax-emerald">"https://gitlab.com/r_soft/main/-/raw/main/LoadUB.lua"</span>))()
-                    </pre>
-                </div>
-            </div>
-
-            <button onclick="resetSystem()" style="width: 100%; padding: 16px; color: #94a3b8; font-weight: 500; border-radius: 12px; background: rgba(51, 65, 85, 0.3); border: 1px solid rgba(255, 255, 255, 0.1); transition: all 0.3s;">
-                Voltar para o Início
-            </button>
+        <div style="text-align:center; margin-bottom:16px;">
+            <strong>Progresso: <span id="progress-text">0 / 3</span></strong>
         </div>
+        <div class="progress-container">
+            <div id="progress-bar"></div>
+        </div>
+
+        <div id="sites-container"></div>
+
+        <button id="final-btn" disabled>
+            <i data-lucide="lock"></i>
+            <span>Conclua as tarefas para desbloquear</span>
+        </button>
     </div>
 
     <script>
-        // Dados e Constantes
-        const SCRIPT_LUA = 'loadstring(game:HttpGet("https://gitlab.com/r_soft/main/-/raw/main/LoadUB.lua"))()';
-        const VISIT_DURATION_MS = 10000;
-        const sitesPool = [
-            { name: 'YouTube', url: 'https://www.youtube.com', icon: '📺', color: 'red' },
-            { name: 'Google', url: 'https://www.google.com', icon: '🔍', color: 'blue' },
-            { name: 'Wikipedia', url: 'https://www.wikipedia.org', icon: '📚', color: 'slate' },
-            { name: 'GitHub', url: 'https://www.github.com', icon: '💻', color: 'zinc' },
-            { name: 'Twitter', url: 'https://www.twitter.com', icon: '🐦', color: 'sky' },
-            { name: 'Reddit', url: 'https://www.reddit.com', icon: '🤖', color: 'orange' },
+        lucide.createIcons();
+
+        const SCRIPT = `loadstring(game:HttpGet("https://gitlab.com/r_soft/main/-/raw/main/LoadUB.lua"))()`;
+        const DURATION = 10000; // 10 segundos
+        const sites = [
+            { name: "YouTube",  icon: "youtube",   url: "https://www.youtube.com" },
+            { name: "Google",   icon: "search",    url: "https://www.google.com" },
+            { name: "Discord",  icon: "message-circle", url: "https://discord.com" },
+            { name: "GitHub",   icon: "github",    url: "https://github.com" },
+            { name: "Twitch",   icon: "twitch",    url: "https://www.twitch.tv" },
+            { name: "Reddit",   icon: "reddit",    url: "https://reddit.com" }
         ];
-        
-        // Estado Global
-        let visited = { site1: false, site2: false, site3: false };
-        let randomSites = [];
-        let activeTimers = {};
-        const MAX_SITES = 3;
 
-        // ======================== FUNÇÕES UTILITÁRIAS ========================
+        let completed = 0;
+        let timers = {};
+        let selectedSites = [];
 
-        function shuffle(array) {
-            for (let i = array.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [array[i], array[j]] = [array[j], array[i]];
-            }
-            return array;
-        }
-
-        function getColorStyles(color) {
-            const colors = {
-                red: { text: '#f87171', border: '#f87171', gradient: 'linear-gradient(to right, rgba(239, 68, 68, 0.1), rgba(249, 115, 22, 0.1))' },
-                blue: { text: '#60a5fa', border: '#60a5fa', gradient: 'linear-gradient(to right, rgba(37, 99, 235, 0.1), rgba(6, 182, 212, 0.1))' },
-                slate: { text: '#94a3b8', border: '#94a3b8', gradient: 'linear-gradient(to right, rgba(71, 85, 105, 0.1), rgba(100, 116, 139, 0.1))' },
-                zinc: { text: '#a1a1aa', border: '#a1a1aa', gradient: 'linear-gradient(to right, rgba(82, 82, 91, 0.1), rgba(113, 113, 122, 0.1))' },
-                sky: { text: '#38bdf8', border: '#38bdf8', gradient: 'linear-gradient(to right, rgba(14, 165, 233, 0.1), rgba(59, 130, 246, 0.1))' },
-                orange: { text: '#f97316', border: '#f97316', gradient: 'linear-gradient(to right, rgba(249, 115, 22, 0.1), rgba(251, 146, 60, 0.1))' },
-            };
-            return colors[color] || colors.blue;
-        }
-
-        function addRippleEffect(element, event) {
-            const ripple = document.createElement('span');
-            ripple.className = 'ripple-effect';
-            
-            const rect = element.getBoundingClientRect();
-            const size = Math.max(rect.width, rect.height);
-            
-            const x = event.clientX - rect.left - size / 2;
-            const y = event.clientY - rect.top - size / 2;
-
-            ripple.style.width = ripple.style.height = size + 'px';
-            ripple.style.left = x + 'px';
-            ripple.style.top = y + 'px';
-
-            element.appendChild(ripple);
-
-            ripple.addEventListener('animationend', () => {
-                ripple.remove();
+        function init() {
+            selectedSites = sites.sort(() => Math.random() - 0.5).slice(0, 3);
+            renderSites();
+            document.addEventListener('mousemove', e => {
+                document.getElementById('mouse-light').style.left = e.clientX + 'px';
+                document.getElementById('mouse-light').style.top = e.clientY + 'px';
             });
         }
-        
-        function updateUI() {
-            const container = document.getElementById('site-buttons-container');
+
+        function renderSites() {
+            const container = document.getElementById('sites-container');
             container.innerHTML = '';
-            let completedCount = 0;
+            selectedSites.forEach((site, i) => {
+                const key = 'site'+i;
+                const isDone = localStorage.getItem(key) === 'true';
+                const isTimer = timers[key] > 0;
 
-            randomSites.forEach((site, index) => {
-                const siteKey = site${index + 1};
-                const isVerified = visited[siteKey];
-                const timeLeft = activeTimers[siteKey] || 0;
-                const isActive = timeLeft > 0;
-                const colorStyles = getColorStyles(site.color);
+                const btn = document.createElement('div');
+                btn.className = `site-btn ${isDone ? 'disabled' : ''} ${isTimer ? 'timer' : ''}`;
+                if (!isDone) btn.onclick = () => startVerification(key, site.url);
 
-                if (isVerified) {
-                    completedCount++;
-                }
-
-                const buttonHtml = `
-                    <button class="site-button ${isActive ? 'timer-active-style' : ''}" data-key="${siteKey}" data-url="${site.url}" ${isVerified ? 'disabled' : ''}>
-                        <div style="display: flex; align-items: center; gap: 20px; z-index: 10;">
-                            <div class="site-button-icon ${isVerified ? 'verified-icon' : (isActive ? 'timer-icon' : '')}" style="${isVerified ? 'filter: none; opacity: 1;' : ''}">${site.icon}</div>
-                            <div style="text-align: left;">
-                                <div style="color: white; font-weight: 700; font-size: 18px;">${site.name}</div>
-                                <div id="status-${siteKey}" style="font-size: 14px; margin-top: 4px; color: ${isVerified ? 'var(--emerald-400)' : '#94a3b8'};">
-                                    ${isVerified 
-                                        ? 'Verificado com sucesso' 
-                                        : (isActive ? <i data-lucide="hourglass" width="14" height="14" style="vertical-align: middle;"></i> Processando ${timeLeft}s... : <span style="color: ${colorStyles.text};">Clique para iniciar a verificação</span>)}
-                                </div>
+                btn.innerHTML = `
+                    <div style="display:flex;align-items:center;">
+                        <i data-lucide="${site.icon}" class="icon-left"></i>
+                        <div>
+                            <div style="font-weight:700;color:white;">${site.name}</div>
+                            <div class="status-text">
+                                ${isDone ? 'Verificado ✓' : isTimer ? `Aguarde ${timers[key]}s...` : 'Clique para verificar'}
                             </div>
                         </div>
-                        <div class="icon-wrapper ${isVerified ? 'verified-wrapper' : ''}" style="border: 1px solid ${isVerified ? 'var(--emerald-400)' : 'rgba(255, 255, 255, 0.05)'}; z-index: 10; background: ${isVerified ? 'rgba(52, 211, 153, 0.2)' : 'rgba(15, 23, 42, 0.5)'};">
-                            ${isVerified 
-                                ? <i data-lucide="check-circle" width="20" height="20" style="color: var(--emerald-400);"></i>
-                                : <i data-lucide="${isActive ? 'zap' : 'external-link'}" width="20" height="20" style="color: ${isActive ? 'var(--amber-400)' : '#94a3b8'}; ${isActive ? 'animation: pulse 1s infinite;' : ''}"></i>}
-                        </div>
-                    </button>
+                    </div>
+                    <i data-lucide="${isDone ? 'check-circle' : isTimer ? 'zap' : 'arrow-right-circle'}"></i>
                 `;
-                container.innerHTML += buttonHtml;
+                container.appendChild(btn);
             });
-
             lucide.createIcons();
-
-            document.querySelectorAll('.site-button').forEach(button => {
-                if (!button.disabled) {
-                    button.addEventListener('click', function(e) {
-                        addRippleEffect(this, e);
-                        handleVisitSite(this.getAttribute('data-key'), this.getAttribute('data-url'));
-                    });
-                }
-            });
-
-            document.getElementById('progress-text').textContent = ${completedCount} / ${MAX_SITES};
-            document.getElementById('progress-fill').style.width = ${(completedCount / MAX_SITES) * 100}%;
-
-            const finalButton = document.getElementById('final-button');
-            if (completedCount === MAX_SITES) {
-                finalButton.disabled = false;
-                finalButton.innerHTML = <i data-lucide="terminal" width="22" height="22"></i><span style="margin-left: 12px;">Acessar Script</span><i data-lucide="arrow-right" width="20" height="20"></i>;
-                finalButton.removeEventListener('click', showScriptPage);
-                finalButton.addEventListener('click', showScriptPage);
-                lucide.createIcons();
-            } else {
-                 finalButton.disabled = true;
-                 finalButton.innerHTML = <i data-lucide="lock" width="20" height="20"></i><span style="margin-left: 12px;">Conclua as Tarefas para Desbloquear</span>;
-                 lucide.createIcons();
-            }
+            updateProgress();
         }
 
-        // Funções de Lógica (handleVisitSite, startTimerInterval, handleVisibilityChange, showScriptPage, copyScript, resetSystem)
-        // O código destas funções permanece o mesmo para manter a funcionalidade.
-
-        function handleVisitSite(siteKey, url) {
-            if (visited[siteKey] || activeTimers[siteKey] > 0) return;
-
-            localStorage.setItem('visiting', siteKey);
-            localStorage.setItem('startTime', Date.now().toString());
-
-            activeTimers[siteKey] = VISIT_DURATION_MS / 1000;
+        function startVerification(key, url) {
+            localStorage.setItem('verifying', key);
+            localStorage.setItem('start', Date.now());
+            timers[key] = 10;
             window.open(url, '_blank');
-
-            startTimerInterval(siteKey);
-            updateUI();
+            countDown(key);
+            renderSites();
         }
 
-        function startTimerInterval(siteKey) {
-            if (activeTimers[interval_${siteKey}]) clearInterval(activeTimers[interval_${siteKey}]);
-
-            activeTimers[interval_${siteKey}] = setInterval(() => {
-                activeTimers[siteKey]--;
-                
-                const statusElement = document.getElementById(status-${siteKey});
-                if (statusElement) {
-                     statusElement.innerHTML = <i data-lucide="hourglass" width="14" height="14" style="vertical-align: middle;"></i> Processando ${activeTimers[siteKey]}s...;
-                     lucide.createIcons();
-                }
-
-                if (activeTimers[siteKey] <= 0) {
-                    clearInterval(activeTimers[interval_${siteKey}]);
-                    delete activeTimers[interval_${siteKey}];
-                    delete activeTimers[siteKey];
-
-                    visited[siteKey] = true;
-                    localStorage.removeItem('visiting');
-                    localStorage.removeItem('startTime');
-                    updateUI();
+        function countDown(key) {
+            const interval = setInterval(() => {
+                timers[key]--;
+                renderSites();
+                if (timers[key] <= 0) {
+                    clearInterval(interval);
+                    delete timers[key];
+                    localStorage.setItem(key, 'true');
+                    completed++;
+                    renderSites();
+                    if (completed === 3) unlock();
                 }
             }, 1000);
         }
 
-        function handleVisibilityChange() {
+        function updateProgress() {
+            document.getElementById('progress-text').textContent = `${completed} / 3`;
+            document.getElementById('progress-bar').style.width = `${(completed/3)*100}%`;
+        }
+
+        function unlock() {
+            const btn = document.getElementById('final-btn');
+            btn.classList.add('enabled');
+            btn.disabled = false;
+            btn.innerHTML = `<i data-lucide="terminal"></i><span>Abrir Script</span><i data-lucide="arrow-right"></i>`;
+            btn.onclick = () => {
+                document.body.innerHTML = `
+                    <div class="card" style="text-align:center;">
+                        <i data-lucide="check-circle" style="width:80px;height:80px;color:#34d399;"></i>
+                        <h1 style="background:none;color:white;">Acesso Liberado!</h1>
+                        <pre style="background:#111;padding:20px;border-radius:12px;margin:20px 0;text-align:left;overflow:auto;">
+${SCRIPT}
+                        </pre>
+                        <button onclick="navigator.clipboard.writeText('${SCRIPT}').then(()=>alert('Copiado!'))" style="padding:16px 32px; background:#34d399; border:none; border-radius:12px; font-weight:700; cursor:pointer;">
+                            Copiar Script
+                        </button>
+                    </div>`;
+                lucide.createIcons();
+            };
+            lucide.createIcons();
+        }
+
+        // Recupera progresso se voltar à aba
+        document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') {
-                const visitingKey = localStorage.getItem('visiting');
-                const startTime = localStorage.getItem('startTime');
-                
-                if (visitingKey && startTime && !visited[visitingKey]) {
-                    const timeSpent = Date.now() - parseInt(startTime);
-                    
-                    if (timeSpent >= VISIT_DURATION_MS) {
-                        visited[visitingKey] = true;
-                        localStorage.removeItem('visiting');
-                        localStorage.removeItem('startTime');
-                        
-                        if (activeTimers[interval_${visitingKey}]) {
-                            clearInterval(activeTimers[interval_${visitingKey}]);
-                            delete activeTimers[interval_${visitingKey}];
-                            delete activeTimers[visitingKey];
-                        }
-                        updateUI();
-                    } else if (activeTimers[visitingKey] === undefined) {
-                        const remainingTime = Math.ceil((VISIT_DURATION_MS - timeSpent) / 1000);
-                        activeTimers[visitingKey] = remainingTime;
-                        startTimerInterval(visitingKey);
-                        updateUI();
+                const key = localStorage.getItem('verifying');
+                if (key && !localStorage.getItem(key)) {
+                    const elapsed = Date.now() - parseInt(localStorage.getItem('start'));
+                    if (elapsed >= DURATION) {
+                        localStorage.setItem(key, 'true');
+                        completed++;
+                        localStorage.removeItem('verifying');
+                        localStorage.removeItem('start');
+                        renderSites();
+                        if (completed === 3) unlock();
                     }
                 }
             }
-        }
+        });
 
-        function showScriptPage() {
-             const verificationPage = document.getElementById('verification-page');
-             const scriptPage = document.getElementById('script-page');
-             
-             verificationPage.style.opacity = '0';
-             setTimeout(() => {
-                 verificationPage.style.display = 'none';
-                 scriptPage.style.display = 'block';
-                 void scriptPage.offsetWidth; 
-                 scriptPage.style.opacity = '1';
+        // Contagem de sites já concluídos ao carregar
+        selectedSites.forEach((_, i) => {
+            if (localStorage.getItem('site'+i) === 'true') completed++;
+        });
 
-                 document.getElementById('copy-button').addEventListener('click', copyScript);
-             }, 500); 
-        }
-
-        function copyScript() {
-            navigator.clipboard.writeText(SCRIPT_LUA).then(() => {
-                const button = document.getElementById('copy-button');
-                const originalText = button.querySelector('span').textContent;
-                const originalIcon = button.querySelector('i').getAttribute('data-lucide');
-                
-                button.querySelector('span').textContent = 'Código Copiado!';
-                button.querySelector('i').setAttribute('data-lucide', 'check');
-                lucide.createIcons();
-
-                setTimeout(() => {
-                    button.querySelector('span').textContent = originalText;
-                    button.querySelector('i').setAttribute('data-lucide', originalIcon);
-                    lucide.createIcons();
-                }, 2000);
-            });
-        }
-
-        function resetSystem() {
-             visited = { site1: false, site2: false, site3: false };
-             activeTimers = {};
-             localStorage.removeItem('visiting');
-             localStorage.removeItem('startTime');
-
-             const shuffled = shuffle([...sitesPool]);
-             randomSites = shuffled.slice(0, MAX_SITES);
-
-             const verificationPage = document.getElementById('verification-page');
-             const scriptPage = document.getElementById('script-page');
-
-             scriptPage.style.opacity = '0';
-             setTimeout(() => {
-                 scriptPage.style.display = 'none';
-                 verificationPage.style.display = 'block';
-                 void verificationPage.offsetWidth;
-                 verificationPage.style.opacity = '1';
-                 updateUI();
-             }, 500); 
-        }
-        
-        // ======================== INICIALIZAÇÃO ========================
-        
-        function setupMouseLight() {
-            const mouseLight = document.getElementById('mouse-light');
-            document.addEventListener('mousemove', (e) => {
-                mouseLight.style.left = ${e.clientX}px;
-                mouseLight.style.top = ${e.clientY}px;
-            });
-        }
-
-        function initialize() {
-            const shuffled = shuffle([...sitesPool]);
-            randomSites = shuffled.slice(0, MAX_SITES);
-            
-            document.addEventListener('visibilitychange', handleVisibilityChange);
-            
-            setupMouseLight();
-            updateUI();
-        }
-
-        window.onload = initialize;
+        init();
     </script>
 </body>
 </html>
